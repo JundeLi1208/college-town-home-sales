@@ -1,13 +1,8 @@
-import { groups, HIGH, LOW, median } from './analysis.js';
-import { bars, dataTable, element } from './charts.js';
+import { groups, HIGH, LOW } from './analysis.js';
+import { bars, element } from './charts.js';
 import { cityMap } from './city-map.js';
-
-const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD',
-  minimumFractionDigits: 0, maximumFractionDigits: 2 });
-const numeric = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
-const money = value => currency.format(value);
-const number = value => numeric.format(value);
-const optional = (value, format, unit = '') => Number.isFinite(value) ? `${format(value)}${unit}` : '—';
+import { cityTable } from './explore-table.js';
+import { money, number, optional, summary } from './sales-summary.js';
 
 function options(parent, values, prefix = '') {
   for (const value of values) {
@@ -27,15 +22,6 @@ function rangeValue(value, fallback) {
   return value !== null && value !== '' && Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : fallback;
 }
 
-function summary(rows) {
-  return {
-    count: rows.length,
-    price: median(rows.map(row => row.price)),
-    days: median(rows.map(row => row.days).filter(Number.isFinite)),
-    miles: median(rows.map(row => row.miles).filter(Number.isFinite))
-  };
-}
-
 function showSummary(container, result) {
   const entries = [
     ['Qualifying sales', number(result.count)],
@@ -50,7 +36,7 @@ function showSummary(container, result) {
   }));
 }
 
-function showResults(container, rows, message) {
+function showResults(container, rows, message, sort) {
   if (message || !rows.length) {
     const status = element('p', 'status', message || 'No sales match these filters. Try widening the ranges or choosing a different location.');
     status.setAttribute('role', 'status');
@@ -66,12 +52,7 @@ function showResults(container, rows, message) {
   const charts = element('div', 'explore-charts');
   charts.append(bars('Median sale price by city', cities.map(city => ({ ...city, value: city.price })), money));
   if (years.length) charts.append(bars('Closed sales by year', years, number));
-  const table = dataTable(['City', 'Sales', 'Median price', 'Median days', 'Median distance'],
-    cities.map(row => [row.label, number(row.count), money(row.price),
-      optional(row.days, number), optional(row.miles, number, ' mi')]));
-  table.open = true;
-  table.querySelector('summary').textContent = 'City results table';
-  container.replaceChildren(charts, table);
+  container.replaceChildren(charts, cityTable(cities, sort));
 }
 
 export function setupExplore(rows, valid) {
@@ -83,6 +64,7 @@ export function setupExplore(rows, valid) {
   const living = { low: livingEndpoint('min', root), high: livingEndpoint('max', root) };
   const stats = root.querySelector('#explore-stats');
   const results = root.querySelector('#explore-results');
+  const sort = { key: 'price', direction: 'descending' };
   const selectionText = root.querySelector('#explore-map-selection');
   const clearCity = root.querySelector('#explore-clear-city');
   const feedback = root.querySelector('#explore-feedback');
@@ -154,6 +136,7 @@ export function setupExplore(rows, valid) {
     const selected = scope === 'city' ? name : '';
     updateMapSelection(selected);
     clearCity.hidden = !selected;
+    selectionText.classList.toggle('has-selection', Boolean(selected));
     selectionText.textContent = selected ? `Selected city: ${selected}` : 'Select a dot to filter to that city.';
     const minimum = priceMin.value === '' ? LOW : priceMin.valueAsNumber;
     const maximum = priceMax.value === '' ? HIGH : priceMax.valueAsNumber;
@@ -168,7 +151,7 @@ export function setupExplore(rows, valid) {
       && (!usesLiving || (row.living > 0 && row.living >= low && row.living <= high))
     )) : [];
     showSummary(stats, summary(matches));
-    showResults(results, matches, validRange ? '' : 'Enter a minimum price at or below the maximum price.');
+    showResults(results, matches, validRange ? '' : 'Enter a minimum price at or below the maximum price.', sort);
   }
 
   for (const [key, { input, slider }] of Object.entries(living)) {

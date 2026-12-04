@@ -10,6 +10,12 @@ The Explore cards, charts, and city table update together. The year chart uses s
 
 Use **Copy filter link** to open the same view in another tab or share it. Reset filters clears the selection and restores the full valid-price view. Explore settings apply only within Explore.
 
+## Compare locations and sort city results
+
+Choose two different campus areas or two different cities in **Compare two locations**. The panel uses all valid-price sales for each selection, independently of Explore filters. It shows sale counts and medians for price, days on market, and campus distance. A missing metric shows **Unavailable**. Days on market requires both listing and contract dates.
+
+In the Explore city table, select a column header to sort it and select it again to reverse the order. Tab to a header button and use Enter or Space to sort by keyboard. Missing values stay at the end in both directions.
+
 ## Review the report
 
 - Q1–Q6 report fixed results for the full data under each question’s rules.

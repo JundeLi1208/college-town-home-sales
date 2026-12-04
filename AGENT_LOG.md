@@ -50,3 +50,9 @@ Copy this outline for each entry:
 - **Asked:** "Begin Design and Feature Round 1 on the same branch and PR. Keep the existing Q1–Q10 implementation and correct calculations."
 - **Agent produced:** Explore filters and key numbers, a city map with selectable median-coordinate markers, paired living-area inputs and sliders, filtered charts and city table, and shareable links that restore the full selection.
 - **Checked or changed:** Verified restored links, pin selection, exact input and drag synchronization, no-results behavior, small-screen layouts, and both themes in Chromium. Reran the Q1–Q10 checks to verify the existing report. The first Explore test expected a $409,900 overall median. An independent CSV check showed $410,000, which matched the site, so the test expectation was corrected.
+
+## 2026-12-04: Design and Feature Round 2
+
+- **Asked:** "Begin Design and Feature Round 2 on the same branch and PR. Preserve all correct calculations and the completed Round 1 Explore features."
+- **Agent produced:** A side-by-side comparison for two cities or two campus areas, a sortable Explore city table with keyboard controls and sort indicators, and a layout pass aligning the controls, result cards, charts, map, and table.
+- **Checked or changed:** Independently calculated all city and campus comparison values from the CSV. The first 320 px check found that the Pittsboro price exceeded its cell width. Put the table in its own scrollable area with the city column pinned, then checked it again in both themes.

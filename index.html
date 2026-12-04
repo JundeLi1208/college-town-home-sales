@@ -12,7 +12,7 @@
 <body>
   <header class="masthead">
     <a class="brand" href="./">College Town <strong>Home Sales</strong></a>
-    <div class="header-links"><a href="#explore">Explore</a><a href="#methodology">Methodology</a><button id="theme" type="button" aria-pressed="false">Dark mode</button></div>
+    <div class="header-links"><a href="#explore">Explore</a><a href="#compare">Compare</a><a href="#methodology">Methodology</a><button id="theme" type="button" aria-pressed="false">Dark mode</button></div>
   </header>
   <main>
     <section class="intro" aria-labelledby="page-title">
@@ -72,6 +72,21 @@
         <p class="map-credit">City markers use median sale coordinates. Basemap by <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</p>
       </div>
       <div id="explore-results" class="explore-results"></div>
+    </section>
+    <section id="compare" class="compare" aria-labelledby="compare-title" hidden>
+      <header>
+        <h2 id="compare-title">Compare two locations</h2>
+        <p>Compare all valid-price sales in either two campus areas or two cities.</p>
+      </header>
+      <div class="compare-controls">
+        <label>Compare by <select id="compare-mode">
+          <option value="campus">Campus area</option>
+          <option value="city">City</option>
+        </select></label>
+        <label>First location <select id="compare-first"></select></label>
+        <label>Second location <select id="compare-second"></select></label>
+      </div>
+      <div id="compare-results" aria-live="polite"></div>
     </section>
     <div id="report" hidden>
       <nav class="jump" aria-label="Jump to a question">
