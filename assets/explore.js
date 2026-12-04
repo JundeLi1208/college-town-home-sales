@@ -50,8 +50,10 @@ function showResults(container, rows, message, sort) {
     label, value: sales.length
   })).sort((a, b) => a.label.localeCompare(b.label));
   const charts = element('div', 'explore-charts');
-  charts.append(bars('Median sale price by city', cities.map(city => ({ ...city, value: city.price })), money));
-  if (years.length) charts.append(bars('Closed sales by year', years, number));
+  charts.append(bars('Median sale price by city', cities.map(city => ({ ...city, value: city.price })), money,
+    { horizontal: 'Median sale price (USD)', vertical: 'City and state' }));
+  if (years.length) charts.append(bars('Closed sales by year', years, number,
+    { horizontal: 'Closed sales (count)', vertical: 'Closing year' }));
   container.replaceChildren(charts, cityTable(cities, sort));
 }
 
@@ -204,5 +206,4 @@ export function setupExplore(rows, valid) {
   restore(new URLSearchParams(location.search));
   render();
   root.hidden = false;
-  if (location.hash === '#explore') root.scrollIntoView();
 }

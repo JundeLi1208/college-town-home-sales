@@ -56,3 +56,9 @@ Copy this outline for each entry:
 - **Asked:** "Begin Design and Feature Round 2 on the same branch and PR. Preserve all correct calculations and the completed Round 1 Explore features."
 - **Agent produced:** A side-by-side comparison for two cities or two campus areas, a sortable Explore city table with keyboard controls and sort indicators, and a layout pass aligning the controls, result cards, charts, map, and table.
 - **Checked or changed:** Independently calculated all city and campus comparison values from the CSV. The first 320 px check found that the Pittsboro price exceeded its cell width. Put the table in its own scrollable area with the city column pinned, then checked it again in both themes.
+
+## 2026-12-04: Design and Feature Round 3
+
+- **Asked:** "Begin Design and Feature Round 3 on the same branch and PR. This is the final content, design, accessibility, and rubric-audit round. Preserve all correct Q1–Q10 calculations and all Round 1 and Round 2 features."
+- **Agent produced:** Insights, Data and Methods, a visitor README, a local open-source typeface, clearer section navigation, chart axes and keyboard-accessible tooltips, and accent highlighting for question results.
+- **Checked or changed:** Independently verified the P1 table against CSV calculations and Q2–Q3. The rendered prose contains 199 words for P1 and 168 for P2, excluding headings and the P1 table. Rechecked Q1–Q10, Explore, comparison, sorting, light and dark themes, and widths from 320 to 1280 pixels. A tooltip initially disappeared when browser scrolling and hover happened together. The tooltip now follows its active mark within the viewport, and the hover and focus checks passed.

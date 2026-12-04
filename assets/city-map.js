@@ -1,6 +1,7 @@
 import { groups, median } from './analysis.js';
 import { element } from './charts.js';
 import { outline } from './us-outline.js';
+import { tooltipFor } from './tooltips.js';
 
 const near = (point, other) => Math.hypot(point.x - other.x, point.y - other.y) < 32;
 
@@ -11,7 +12,7 @@ export function cityMap(container, rows, selectCity) {
     && Number.isFinite(row.longitude)), 'city'), ([name, sales]) => {
     const pin = element('button', 'city-pin');
     pin.type = 'button';
-    pin.title = name;
+    tooltipFor(pin, name);
     pin.setAttribute('aria-label', name);
     pin.setAttribute('aria-pressed', 'false');
     pin.addEventListener('click', () => selectCity(name));

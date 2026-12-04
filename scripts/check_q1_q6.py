@@ -1,4 +1,4 @@
-"""Independently calculate the fixed Q1–Q6 results from the original CSV."""
+"""Independently calculate the fixed Q1–Q6 results and P1 price comparison from the original CSV."""
 
 import csv
 from collections import defaultdict
@@ -69,4 +69,15 @@ show('Q6 aggregate ratio total tax, total price, percentage and count', {
     k: (float(sum(t for t, p in v)), sum(p for t, p in v),
         float(100 * sum(t for t, p in v) / sum(p for t, p in v)), len(v))
     for k, v in aggregate.items()
+})
+
+athens = 'Athens', 'GA'
+print('P1 prices below minimum and above maximum',
+      sum(r['price'] < 10_000 for r in sales), sum(r['price'] > 5_000_000 for r in sales))
+show('P1 Athens count, mean, median, percent gap, and rank', {
+    scope: (len(prices), float(average), median(prices), float((average / median(prices) - 1) * 100), rank)
+    for scope, prices, average, rank in [
+        ('All sales', cities[athens], all_means[athens], before[athens]),
+        ('Valid prices', valid_cities[athens], valid_means[athens], after[athens]),
+    ]
 })

@@ -2,6 +2,7 @@ import { fixedAnalysis, groups, median, readCsv, summarize, validPrice } from '.
 import { bars, columns, dataTable, element, rankChart } from './charts.js';
 import { setupExplore } from './explore.js';
 import { setupComparison } from './compare.js';
+import { showInsights } from './insights.js';
 
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD',
   minimumFractionDigits: 0, maximumFractionDigits: 2 });
@@ -66,7 +67,7 @@ const labels = rows => rows.map(row => row.label);
 
 function comparison(panel, rows, {
   title, unit, descending = false, context = '', detail = row => sales(row.count),
-  answer, table
+  answer, table, horizontal, vertical = 'City and state', highlightOther = () => []
 }) {
   if (!rows.length) {
     update(panel, 'No sales match these settings.');
@@ -77,16 +78,16 @@ function comparison(panel, rows, {
   const details = winners.map(row => `${row.label} (${sales(row.count)})`);
   update(panel, answer ? answer(ranked, winners) :
     `${context}${names(details)} ${winners.length === 1 ? 'has' : 'share'} the ${descending ? 'highest' : 'lowest'} median at ${unit(winners[0].value)}.`,
-  bars(title, ranked, unit, labels(winners), detail),
+  bars(title, ranked, unit, { horizontal, vertical, highlights: [...labels(winners), ...highlightOther(ranked)], detail }),
   ...(table ? [table(ranked)] : []));
 }
 
 function showFixed(panels, data) {
   comparison(panels[0], data.prices, {
-    title: 'Median sale price by city', unit: money, descending: true
+    title: 'Median sale price by city', horizontal: 'Median sale price (USD)', unit: money, descending: true
   });
   comparison(panels[1], data.gaps, {
-    title: 'Percentage by which mean sale price exceeds the median', unit: pct, descending: true,
+    title: 'Percentage by which mean sale price exceeds the median', horizontal: 'Mean above median (%)', unit: pct, descending: true,
     detail: row => `${money(row.mean)} mean · ${money(row.median)} median`,
     answer: (_, winners) => winners.map(row =>
       `${row.label} has a mean of ${money(row.mean)} and a median of ${money(row.median)}, a gap of ${pct(row.value)}. High recorded prices, including the city's ${money(row.maximum)} maximum, pull up the mean while the median depends on the middle of the distribution.`).join(' ')
@@ -101,7 +102,8 @@ function showFixed(panels, data) {
     data.ranks.map(row => [row.label, row.all, money(row.allMean), row.valid ?? '—',
       row.validMean === undefined ? '—' : money(row.validMean)])));
   comparison(panels[3], data.changes, {
-    title: 'Change in median sale price by campus area', unit: pct, descending: true,
+    title: 'Change in median sale price by campus area', horizontal: 'Change in median price (%)', vertical: 'Campus area', unit: pct, descending: true,
+    highlightOther: rows => labels(rows.filter(row => row.value < 0)),
     detail: row => `${money(row.before)} → ${money(row.after)}`,
     answer: (rows, winners) => {
       const declines = rows.filter(row => row.value < 0);
@@ -112,14 +114,16 @@ function showFixed(panels, data) {
     }
   });
   comparison(panels[4], data.days, {
-    title: 'Median days on market by campus area', unit: days,
+    title: 'Median days on market by campus area', horizontal: 'Median time on market (days)', vertical: 'Campus area', unit: days,
+    highlightOther: rows => labels(tied(rows, rows.at(-1).value)),
     answer: (rows, fastest) => {
       const slowest = tied(rows, rows.at(-1).value);
       return `Fastest: ${names(labels(fastest))} at ${days(fastest[0].value)}. Slowest: ${names(labels(slowest))} at ${days(slowest[0].value)}.`;
     }
   });
   comparison(panels[5], data.taxes, {
-    title: 'Annual property tax as a share of sale price by campus area', unit: pct, descending: true,
+    title: 'Annual property tax as a share of sale price by campus area', horizontal: 'Tax burden (%)', vertical: 'Campus area', unit: pct, descending: true,
+    highlightOther: rows => labels(tied(rows, rows.at(-1).value)),
     answer: (rows, highest) => {
       const lowest = tied(rows, rows.at(-1).value);
       const describe = row => `${row.label} at ${pct(row.value)} (${money(row.tax)} in taxes on ${money(row.price)} in sales)`;
@@ -164,7 +168,7 @@ function showInteractive([q7, q8, q9, q10], rows, valid) {
     const matches = valid.filter(row => row.beds === Number(beds.value));
     const size = `${beds.value} ${beds.value === '1' ? 'bedroom' : 'bedrooms'}`;
     comparison(q7, summarize(matches, 'city', 'price'), {
-      title: `Median sale price by city · ${size}`, context: `With ${size}, `, unit: money
+      title: `Median sale price by city · ${size}`, context: `With ${size}, `, horizontal: 'Median sale price (USD)', unit: money
     });
   });
 
@@ -179,7 +183,7 @@ function showInteractive([q7, q8, q9, q10], rows, valid) {
     }
     const matches = valid.filter(row => row.price >= low && row.price <= high && Number.isFinite(row.days));
     comparison(q8, summarize(matches, 'city', 'days'), {
-      title: `Median days on market by city · ${money(low)} to ${money(high)}`, unit: days,
+      title: `Median days on market by city · ${money(low)} to ${money(high)}`, horizontal: 'Median time on market (days)', unit: days,
       context: `From ${money(low)} to ${money(high)}, `
     });
   });
@@ -200,8 +204,8 @@ function showInteractive([q7, q8, q9, q10], rows, valid) {
     const answer = total ? `${city.value} recorded ${sales(total)} in ${year.value}. ${names(labels(leaders))} ${leaders.length === 1 ? 'had' : 'tied for'} the most, with ${sales(peak)}${leaders.length > 1 ? ' each' : ''}.`
       : `No sales were recorded in ${city.value} in ${year.value}.`;
     update(q9, answer,
-      columns('Closed sales by month', counts.map(row => ({ ...row, label: row.label.slice(0, 3) })),
-        { highlight: row => total > 0 && row.value === peak }),
+      columns('Closed sales by month', counts.map(row => ({ ...row, fullLabel: row.label, label: row.label.slice(0, 3) })),
+        { horizontal: 'Closing month', highlight: row => total > 0 && row.value === peak }),
       dataTable(['Month', 'Closed sales'], counts.map(row => [row.label, number(row.value)])));
   });
 
@@ -239,7 +243,7 @@ function showInteractive([q7, q8, q9, q10], rows, valid) {
     for (const distance of distances) buckets[Math.min(7, Math.floor(distance / 2))].value++;
     const basis = distances.length === matches.length ? '' : ` based on ${sales(distances.length)} with a recorded distance`;
     update(q10, `${scope} Median distance was ${number(median(distances))} miles${basis}.`,
-      columns('Distance distribution · sales by mile range', buckets, { histogram: true }));
+      columns('Distance distribution · sales by mile range', buckets, { horizontal: 'Distance to campus (mi)', histogram: true }));
   });
 }
 
@@ -281,13 +285,16 @@ async function load() {
       stats.append(item);
     }
     const panels = questions.map((_, index) => section(index + 1));
-    showFixed(panels.slice(0, 6), fixedAnalysis(rows, valid));
+    const analysis = fixedAnalysis(rows, valid);
+    showFixed(panels.slice(0, 6), analysis);
     showInteractive(panels.slice(6), rows, valid);
     stats.hidden = false;
     document.querySelector('#report').hidden = false;
     status.hidden = true;
     setupComparison(valid);
+    showInsights(rows, valid, analysis);
     setupExplore(rows, valid);
+    document.getElementById(location.hash.slice(1))?.scrollIntoView();
   } catch (error) {
     status.textContent = 'The home-sales data could not be loaded. Reload the page to try again, or download the original CSV below.';
     console.error(error);

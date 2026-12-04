@@ -1,49 +1,53 @@
 # College Town Home Sales
 
-A public, static report on home prices, market speed, taxes, and campus proximity. The browser calculates all ten answers directly from the [original CSV](data/college_town_home_sales.csv). The site uses plain HTML, CSS, and JavaScript. GitHub Pages serves the repository root through the existing workflow.
+A public report on U.S. college-town housing markets. It answers ten questions about sale prices, the effect of unusual prices, market speed, property tax, closing activity, and campus proximity. Every result is calculated in the browser from the original CSV using plain HTML, CSS, and JavaScript.
 
-## Explore
+[Open the live GitHub Pages site](https://jundeli1208.github.io/college-town-home-sales/)
 
-Filter valid-price sales by campus area or city, closing year, exact bedrooms, price range, living area, and basement status. Choose a map marker to set the city filter. Marker positions use median latitude and longitude across each city's source sales. The local basemap outline comes from [Natural Earth](https://www.naturalearthdata.com/).
+## What visitors can do
 
-The Explore cards, charts, and city table update together. The year chart uses sales with a closing date. Median days on market uses sales with both listing and contract dates. When a living-area range is narrowed, blank and zero living areas are excluded. Blank basement values are Unknown.
+- Use **Explore** to filter by campus area or city, closing year, exact bedrooms, price, living area, and basement status. Select a city on the map, sort the city table, or copy a link that restores the current filters.
+- Use **Compare** to put two different cities or campus areas side by side. Compare valid-price sale counts and medians for sale price, days on market, and distance to campus.
+- Read the fixed answers for Q1–Q6 and change the independent controls for Q7–Q10. The report includes ranked bars, a rank comparison chart, monthly columns, and a distance histogram.
+- Read **Insights** for a measured example of the price rule’s effect and a first-person account of working with the coding agent.
 
-Use **Copy filter link** to open the same view in another tab or share it. Reset filters clears the selection and restores the full valid-price view. Explore settings apply only within Explore.
-
-## Compare locations and sort city results
-
-Choose two different campus areas or two different cities in **Compare two locations**. The panel uses all valid-price sales for each selection, independently of Explore filters. It shows sale counts and medians for price, days on market, and campus distance. A missing metric shows **Unavailable**. Days on market requires both listing and contract dates.
-
-In the Explore city table, select a column header to sort it and select it again to reverse the order. Tab to a header button and use Enter or Space to sort by keyboard. Missing values stay at the end in both directions.
-
-## Review the report
-
-- Q1–Q6 report fixed results for the full data under each question’s rules.
-- Q7–Q10 update their answer and chart when you change the settings in that section.
-- Q8 accepts typed minimum and maximum prices, including equal endpoints. Q10 accepts a typed maximum budget and a whole-number bedroom minimum.
-- Use the Dark mode button or your browser’s color preference to switch themes.
+The site includes light and dark themes and locally hosts [Instrument Sans](https://github.com/google/fonts/tree/main/ofl/instrumentsans), a free open-source font under the [SIL Open Font License](assets/fonts/InstrumentSans-OFL.txt).
 
 ## Data and methods
 
-Prices from $10,000 through $5,000,000 are valid, inclusive. Q2 uses all recorded prices, Q3 compares all rows with valid-price rows, and Q9 uses every row with a closing date. City is the city/state pair and campus area is the university field. Dates use the closing year and month for Q4 and Q9. Time on market uses contract date minus listing date and requires both dates. Sales are keyed by listing ID, including repeated addresses. See the [data description](docs/data_description_sheet.md) for provenance and limitations.
+The [source CSV](data/college_town_home_sales.csv) is the College-town home sales dataset, version 1.0 (2026), University of Illinois-Deloitte Foundation Center for Business Emerging Technologies, collected March 2026. See the [data description sheet](docs/data_description_sheet.md) for provenance and limitations.
 
-The site retains the original data files. The generated city summary and its generator are artifacts from Part 1.
+- Valid sale prices are $10,000 through $5,000,000, inclusive. Q2 and the all-row side of Q3 use all rows. Q9 counts every sale with a closing date regardless of price.
+- City is the city and state together. Campus area is the `university` field. `listing_id` is the key, and repeated addresses are retained. The map uses median city coordinates from the source sales. Campus distance is straight-line distance.
+- Days on market is `contract_date` minus `list_date` and requires both dates. Missing dates are excluded from calculations that require them. Year and month come from `sale_date`.
+- The report uses medians unless a question asks for a mean. It reports all tied winners and uses unrounded values for rankings and ties.
+- Q6 uses valid-price rows with annual property tax greater than zero and strictly below 10% of the sale price. For each campus area, divide the sum of eligible annual taxes by the sum of sale prices for those same rows.
+- Explore treats blank basement values as **Unknown**. Narrowing the living-area range excludes blank and zero living areas. The Explore filters affect its own results.
 
-## Independent validation
+## Reproduce and verify
 
-Before editing the site, the Q1–Q6 values were calculated separately using Python’s CSV reader, standard median function, and exact rational arithmetic for means and tax ratios. The run identified 35,442 source rows and 35,371 valid-price sales. Maintainers can reproduce the full output with `python3 scripts/check_q1_q6.py`.
+Maintainers can run `python3 scripts/check_q1_q6.py` from the repository root. It independently computes Q1–Q6 and the P1 Athens comparison using Python’s standard library. To run the site locally, serve the repository root over HTTP and open it in a browser. GitHub Pages serves the same static files without a build step.
 
-| Question | Independent result |
+| Check | Expected result |
 |---|---|
 | Q1 | Davis, CA leads at $889,000. |
-| Q2 | Athens, GA has the greatest gap at 32.804566%, from a $491,376.90 mean and $370,000 median. The largest recorded price is $81,510,000. |
-| Q3 | Athens, GA drops from 9 to 11. Madison, WI rises from 10 to 9 and State College, PA rises from 11 to 10. |
-| Q4 | Illinois Urbana-Champaign has the largest increase at 7.55102%. North Carolina at Chapel Hill decreases 4.630872% and UC Davis decreases 1.666667%. |
-| Q5 | Georgia is slowest at 27 days. Illinois Urbana-Champaign, Michigan, Virginia, and Wisconsin-Madison tie for fastest at 7 days. |
-| Q6 | Illinois Urbana-Champaign is highest at 1.929789% ($19,456,633 / $1,008,225,786) and Purdue is lowest at 0.630094% ($8,969,536 / $1,423,523,850). |
+| Q2 | Athens, GA has the greatest all-row gap, 32.804566%. |
+| Q3 | Athens moves from 9 to 11, Madison from 10 to 9, and State College from 11 to 10. |
+| Q4 | Illinois Urbana-Champaign has the largest increase at 7.55102%. |
+| Q5 | Georgia is slowest at 27 days. Illinois Urbana-Champaign, Michigan, Virginia, and Wisconsin-Madison share the fastest median of 7 days. |
+| Q6 | Illinois Urbana-Champaign is highest at 1.929789%. Purdue is lowest at 0.630094%. |
+| Q7 | Four bedrooms yields Urbana, IL at $270,000 across 263 sales. |
+| Q8 | A $400,000 minimum and maximum yields Iowa City, IA at 5 days across 10 sales. |
+| Q9 | Davis, CA in 2026 has January and March tied at 16 sales each. |
+| Q10 | Illinois Urbana-Champaign with a $400,000 maximum and at least three bedrooms yields 2,601 sales at 2.8 miles. |
+| Explore | Champaign, IL in 2025, exactly three bedrooms, $150,000–$350,000, 1,200–2,000 sq ft, and Basement Unknown yields 25 sales at a $237,000 median. |
+| Compare | Purdue has 4,612 valid-price sales and a $299,900 median. Illinois Urbana-Champaign has 3,663 and a $245,000 median. |
 
-Chromium verification compared every displayed Q1–Q6 group with the independent calculations. Interactive checks covered multiple bedroom counts, decimal and equal price endpoints, budgets above the valid-price ceiling, ties, invalid input, and empty results. The report was tested at 320, 375, 768, and 1280 pixels in light and dark modes, using a repository subpath. Loading and CSV failure states were also tested.
+## Development rounds
 
-## Citation
+Built with ChatGPT Codex Cloud using GPT-6.2 Sol.
 
-College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.
+- **Working report** implemented and independently verified Q1–Q10.
+- **Round 1** added Explore, a city map, living-area controls, basement status, and shareable filter links.
+- **Round 2** added side-by-side comparison and keyboard-accessible sorting, then refined the phone layout.
+- **Round 3** added Insights and the full methods, polished navigation and chart accessibility, and rechecked the rubric in both themes.
