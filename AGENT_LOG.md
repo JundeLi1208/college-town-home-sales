@@ -38,3 +38,9 @@ Copy this outline for each entry:
 - **Asked:** "Please create a pull request for the completed changes in JundeLi1208/college-town-home-sales, targeting main. Leave it open for my review and send me the PR link."
 - **Agent produced:** Prepared the completed website changes on `codex/college-town-home-sales` for a pull request targeting `main`.
 - **Checked or changed:** Reviewed repository instructions, confirmed the expected changed files, and ran `git diff --check`. Original dataset files and Pages workflow are excluded from the change. Pull request will remain open for user review without merging.
+
+## 2026-12-04: Part 2 analysis report
+
+- **Asked:** "Please proceed with the first working version on the new branch. Do not merge into main."
+- **Agent produced:** A static ten-question report with live CSV calculations, dedicated inputs for Q7–Q10, four chart styles, and light and dark themes.
+- **Checked or changed:** Recorded an independent Q1–Q6 baseline before implementation and checked the browser results against it. Tested control changes, tie handling, decimal prices, loading, errors, no results, and responsive layouts. The first test used a CSV request held open to check loading. It passed the assertion but produced a cancellation message at browser shutdown. The check now resumes the request and verifies that the report appears.

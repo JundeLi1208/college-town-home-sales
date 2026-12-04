@@ -1,40 +1,34 @@
 # College Town Home Sales
 
-An English website comparing median sale prices and sale counts by city and state in the College-town home sales dataset. Uses plain HTML, CSS and JavaScript, with no libraries or build step.
+A public, static report on home prices, market speed, taxes, and campus proximity. The browser calculates all ten answers directly from the [original CSV](data/college_town_home_sales.csv). The site uses plain HTML, CSS, and JavaScript. GitHub Pages serves the repository root through the existing workflow.
 
-## Review and publishing
+## Review the report
 
-`index.html` is the homepage. The chart is a semantic table with horizontal bars, sorted by unrounded median sale price from highest to lowest. Prices display in whole US dollars. The layout adapts to narrow screens and includes data loading and failure messages.
+- Q1–Q6 report fixed results for the full data under each question’s rules.
+- Q7–Q10 update their answer and chart when you change the settings in that section.
+- Q8 accepts typed minimum and maximum prices, including equal endpoints. Q10 accepts a typed maximum budget and a whole-number bedroom minimum.
+- Use the Dark mode button or your browser’s color preference to switch themes.
 
-The existing `.github/workflows/pages.yml` publishes the repository root whenever main is pushed. It has not been changed. Enable GitHub Pages with **Settings → Pages → Source → GitHub Actions** if needed. After merging, review the **Publish site to GitHub Pages** workflow in Actions, then open the deployment link it supplies. No local installation is required to review the published page.
+## Data and methods
 
-## Data notes
+Prices from $10,000 through $5,000,000 are valid, inclusive. Q2 uses all recorded prices, Q3 compares all rows with valid-price rows, and Q9 uses every row with a closing date. City is the city/state pair and campus area is the university field. Dates use the closing year and month for Q4 and Q9. Time on market uses contract date minus listing date and requires both dates. Sales are keyed by listing ID, including repeated addresses. See the [data description](docs/data_description_sheet.md) for provenance and limitations.
 
-- Source: `data/college_town_home_sales.csv`. All five original dataset files are preserved.
-- Exclude `sale_price < 10000` from both medians and counts; include exactly $10,000. No upper cutoff. This excludes 40 of 35,442 rows and retains 35,402 sales across 18 city/state groups and 11 states.
-- Count every qualifying row. Keep repeated addresses and do not deduplicate by address. Group by the pair `city`, `state`.
-- Median is the middle sorted price, or the average of the two middle prices for even groups. Preserve exact medians in the summary; round only for display. Pittsboro's $876,985.50 displays as $876,986.
-- No filtering by dates, home type, size, taxes or other attributes; this page does not calculate days on market or price per square foot. ZIP, FIPS and parcel fields remain strings when reading the CSV.
-- Values describe the collection, not every sale in a market, and are not verified against county records.
+The site retains the original data files. The generated city summary and its generator are artifacts from Part 1.
 
-## Reproduce the summary
+## Independent validation
 
-For maintainers with Python 3, run `python scripts/summarize_sales.py` from the repository root. It uses only the standard library and writes `data/city_sales_summary.json`. Commit both the script and generated summary. GitHub Pages serves this committed summary as-is; Python is not needed to serve the site.
+Before editing the site, the Q1–Q6 values were calculated separately using Python’s CSV reader, standard median function, and exact rational arithmetic for means and tax ratios. The run identified 35,442 source rows and 35,371 valid-price sales. Maintainers can reproduce the full output with `python3 scripts/check_q1_q6.py`.
 
-## Verification
+| Question | Independent result |
+|---|---|
+| Q1 | Davis, CA leads at $889,000. |
+| Q2 | Athens, GA has the greatest gap at 32.804566%, from a $491,376.90 mean and $370,000 median. The largest recorded price is $81,510,000. |
+| Q3 | Athens, GA drops from 9 to 11. Madison, WI rises from 10 to 9 and State College, PA rises from 11 to 10. |
+| Q4 | Illinois Urbana-Champaign has the largest increase at 7.55102%. North Carolina at Chapel Hill decreases 4.630872% and UC Davis decreases 1.666667%. |
+| Q5 | Georgia is slowest at 27 days. Illinois Urbana-Champaign, Michigan, Virginia, and Wisconsin-Madison tie for fastest at 7 days. |
+| Q6 | Illinois Urbana-Champaign is highest at 1.929789% ($19,456,633 / $1,008,225,786) and Purdue is lowest at 0.630094% ($8,969,536 / $1,423,523,850). |
 
-Independent CSV grouping and middle-value checks matched every generated city's count and median. Key checks after the $10,000 rule:
-
-| City | Qualifying sales | Median sale price |
-|---|---:|---:|
-| Champaign, IL | 2,285 | $240,000 |
-| Urbana, IL | 1,131 | $229,900 |
-
-Chromium checks covered all 18 rendered rows, descending ranking, whole-dollar formatting, repository-relative paths, desktop and mobile widths (1440, 375 and 320 pixels), JavaScript errors, and fetch failure feedback. SHA-256 checks confirmed the original five data files were unchanged.
-
-## Tools
-
-OpenAI Codex; Python standard library for summary generation and independent calculations; plain browser JavaScript and CSS; Playwright with system Chromium for browser verification.
+Chromium verification compared every displayed Q1–Q6 group with the independent calculations. Interactive checks covered multiple bedroom counts, decimal and equal price endpoints, budgets above the valid-price ceiling, ties, invalid input, and empty results. The report was tested at 320, 375, 768, and 1280 pixels in light and dark modes, using a repository subpath. Loading and CSV failure states were also tested.
 
 ## Citation
 
