@@ -1,5 +1,6 @@
 import { fixedAnalysis, groups, median, readCsv, summarize, validPrice } from './analysis.js';
 import { bars, columns, dataTable, element, rankChart } from './charts.js';
+import { setupExplore } from './explore.js';
 
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD',
   minimumFractionDigits: 0, maximumFractionDigits: 2 });
@@ -284,6 +285,7 @@ async function load() {
     stats.hidden = false;
     document.querySelector('#report').hidden = false;
     status.hidden = true;
+    setupExplore(rows, valid);
   } catch (error) {
     status.textContent = 'The home-sales data could not be loaded. Reload the page to try again, or download the original CSV below.';
     console.error(error);

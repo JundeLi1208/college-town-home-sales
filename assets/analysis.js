@@ -31,6 +31,8 @@ export function readCsv(source) {
   const names = ['listing_id', 'city', 'state', 'university', 'sale_price', 'sale_date',
     'list_date', 'contract_date', 'beds', 'tax_annual_amount', 'miles_to_campus'];
   const positions = names.map(name => header.indexOf(name));
+  const explorePositions = ['latitude', 'longitude', 'living_area_sqft', 'has_basement']
+    .map(name => header.indexOf(name));
   if (quoted || positions.includes(-1) || records.some(row => row.length !== header.length)) {
     throw new Error('Invalid sales CSV');
   }
@@ -38,13 +40,16 @@ export function readCsv(source) {
   return records.map(row => {
     const [id, city, state, campus, price, sold, listed, contracted, beds, tax, miles] =
       positions.map(position => row[position]);
+    const [latitude, longitude, living, basement] = explorePositions.map(position => row[position] ?? '');
     if (!id || ids.has(id)) throw new Error('Invalid listing ID');
     ids.add(id);
     return {
       city: `${city}, ${state}`, campus, price: parseNumber(price), beds: parseNumber(beds),
       year: sold.slice(0, 4), month: Number(sold.slice(5, 7)),
       days: listed && contracted ? (Date.parse(contracted) - Date.parse(listed)) / 86_400_000 : NaN,
-      tax: parseNumber(tax), miles: parseNumber(miles)
+      tax: parseNumber(tax), miles: parseNumber(miles),
+      latitude: parseNumber(latitude), longitude: parseNumber(longitude), living: parseNumber(living),
+      basement: { '1': 'yes', '0': 'no' }[basement] ?? 'unknown'
     };
   });
 }

@@ -2,6 +2,14 @@
 
 A public, static report on home prices, market speed, taxes, and campus proximity. The browser calculates all ten answers directly from the [original CSV](data/college_town_home_sales.csv). The site uses plain HTML, CSS, and JavaScript. GitHub Pages serves the repository root through the existing workflow.
 
+## Explore
+
+Filter valid-price sales by campus area or city, closing year, exact bedrooms, price range, living area, and basement status. Choose a map marker to set the city filter. Marker positions use median latitude and longitude across each city's source sales. The local basemap outline comes from [Natural Earth](https://www.naturalearthdata.com/).
+
+The Explore cards, charts, and city table update together. The year chart uses sales with a closing date. Median days on market uses sales with both listing and contract dates. When a living-area range is narrowed, blank and zero living areas are excluded. Blank basement values are Unknown.
+
+Use **Copy filter link** to open the same view in another tab or share it. Reset filters clears the selection and restores the full valid-price view. Explore settings apply only within Explore.
+
 ## Review the report
 
 - Q1–Q6 report fixed results for the full data under each question’s rules.

@@ -44,3 +44,9 @@ Copy this outline for each entry:
 - **Asked:** "Please proceed with the first working version on the new branch. Do not merge into main."
 - **Agent produced:** A static ten-question report with live CSV calculations, dedicated inputs for Q7–Q10, four chart styles, and light and dark themes.
 - **Checked or changed:** Recorded an independent Q1–Q6 baseline before implementation and checked the browser results against it. Tested control changes, tie handling, decimal prices, loading, errors, no results, and responsive layouts. The first test used a CSV request held open to check loading. It passed the assertion but produced a cancellation message at browser shutdown. The check now resumes the request and verifies that the report appears.
+
+## 2026-12-04: Design and Feature Round 1
+
+- **Asked:** "Begin Design and Feature Round 1 on the same branch and PR. Keep the existing Q1–Q10 implementation and correct calculations."
+- **Agent produced:** Explore filters and key numbers, a city map with selectable median-coordinate markers, paired living-area inputs and sliders, filtered charts and city table, and shareable links that restore the full selection.
+- **Checked or changed:** Verified restored links, pin selection, exact input and drag synchronization, no-results behavior, small-screen layouts, and both themes in Chromium. Reran the Q1–Q10 checks to verify the existing report. The first Explore test expected a $409,900 overall median. An independent CSV check showed $410,000, which matched the site, so the test expectation was corrected.
