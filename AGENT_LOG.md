@@ -38,3 +38,33 @@ Copy this outline for each entry:
 - **Asked:** "Please create a pull request for the completed changes in JundeLi1208/college-town-home-sales, targeting main. Leave it open for my review and send me the PR link."
 - **Agent produced:** Prepared the completed website changes on `codex/college-town-home-sales` for a pull request targeting `main`.
 - **Checked or changed:** Reviewed repository instructions, confirmed the expected changed files, and ran `git diff --check`. Original dataset files and Pages workflow are excluded from the change. Pull request will remain open for user review without merging.
+
+## 2026-12-04: Part 2 analysis report
+
+- **Asked:** "Please proceed with the first working version on the new branch. Do not merge into main."
+- **Agent produced:** A static ten-question report with live CSV calculations, dedicated inputs for Q7–Q10, four chart styles, and light and dark themes.
+- **Checked or changed:** Recorded an independent Q1–Q6 baseline before implementation and checked the browser results against it. Tested control changes, tie handling, decimal prices, loading, errors, no results, and responsive layouts. The first test used a CSV request held open to check loading. It passed the assertion but produced a cancellation message at browser shutdown. The check now resumes the request and verifies that the report appears.
+
+## 2026-12-04: Design and Feature Round 1
+
+- **Asked:** "Begin Design and Feature Round 1 on the same branch and PR. Keep the existing Q1–Q10 implementation and correct calculations."
+- **Agent produced:** Explore filters and key numbers, a city map with selectable median-coordinate markers, paired living-area inputs and sliders, filtered charts and city table, and shareable links that restore the full selection.
+- **Checked or changed:** Verified restored links, pin selection, exact input and drag synchronization, no-results behavior, small-screen layouts, and both themes in Chromium. Reran the Q1–Q10 checks to verify the existing report. The first Explore test expected a $409,900 overall median. An independent CSV check showed $410,000, which matched the site, so the test expectation was corrected.
+
+## 2026-12-04: Design and Feature Round 2
+
+- **Asked:** "Begin Design and Feature Round 2 on the same branch and PR. Preserve all correct calculations and the completed Round 1 Explore features."
+- **Agent produced:** A side-by-side comparison for two cities or two campus areas, a sortable Explore city table with keyboard controls and sort indicators, and a layout pass aligning the controls, result cards, charts, map, and table.
+- **Checked or changed:** Independently calculated all city and campus comparison values from the CSV. The first 320 px check found that the Pittsboro price exceeded its cell width. Put the table in its own scrollable area with the city column pinned, then checked it again in both themes.
+
+## 2026-12-04: Design and Feature Round 3
+
+- **Asked:** "Begin Design and Feature Round 3 on the same branch and PR. This is the final content, design, accessibility, and rubric-audit round. Preserve all correct Q1–Q10 calculations and all Round 1 and Round 2 features."
+- **Agent produced:** Insights, Data and Methods, a visitor README, a local open-source typeface, clearer section navigation, chart axes and keyboard-accessible tooltips, and accent highlighting for question results.
+- **Checked or changed:** Independently verified the P1 table against CSV calculations and Q2–Q3. The rendered prose contains 199 words for P1 and 168 for P2, excluding headings and the P1 table. Rechecked Q1–Q10, Explore, comparison, sorting, light and dark themes, and widths from 320 to 1280 pixels. A tooltip initially disappeared when browser scrolling and hover happened together. The tooltip now follows its active mark within the viewport, and the hover and focus checks passed.
+
+## 2026-12-04: Phone table correction
+
+- **Asked:** "The assignment says: “On a phone, nothing should need sideways scrolling.”"
+- **Agent produced:** Stacked city results with all fields visible, using the same sortable column headers.
+- **Checked or changed:** Verified every city field, keyboard sort direction, icons, and no page or table overflow at 320 and 375 px in light and dark modes.

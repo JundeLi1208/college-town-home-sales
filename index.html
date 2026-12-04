@@ -1,40 +1,135 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Compare median home sale prices and sale counts across college towns, using the College-town home sales dataset.">
+  <meta name="description" content="Explore home prices, market speed, taxes, and campus proximity across U.S. college towns.">
   <title>College Town Home Sales</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="assets/styles.css">
-  <script src="assets/app.js" defer></script>
+  <script type="module" src="assets/app.js"></script>
 </head>
 <body>
-  <header class="masthead"><a href="./" aria-label="College Town Home Sales home"><span class="mark" aria-hidden="true">⌂</span> COLLEGE TOWN <strong>HOME SALES</strong></a><a href="#methodology">About the data</a></header>
-  <main>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="masthead">
+    <a class="brand" href="./">College Town <strong>Home Sales</strong></a>
+    <nav class="header-links" aria-label="Sections">
+      <a href="#explore">Explore</a><a href="#compare">Compare</a><a href="#report">Questions</a>
+      <a href="#insights">Insights</a><a href="#methodology">Methods</a>
+      <button id="theme" type="button" aria-pressed="false">Dark mode</button>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
     <section class="intro" aria-labelledby="page-title">
-      <p class="eyebrow">THE COLLEGE TOWN HOUSING PICTURE</p>
-      <h1 id="page-title">College Town<br><em>Home Sales.</em></h1>
-      <p class="lede">A place to study. A place to call home. Compare what homes sold for across college towns in the United States.</p>
-      <p class="edition">Dataset collected March 2026 · Sale prices in US dollars</p>
+      <p class="eyebrow">U.S. housing data · March 2026 collection</p>
+      <h1 id="page-title">College Town<br><em>Home Sales</em></h1>
+      <p class="lede">Compare home prices, time on market, and property taxes around university campuses. Explore what different budgets and bedroom counts bought.</p>
+      <div id="stats" class="stats" hidden></div>
     </section>
-    <section class="stats" aria-label="Dataset at a glance" id="stats" hidden></section>
-    <section class="chart-section" aria-labelledby="chart-title">
-      <div class="section-heading"><div><p class="eyebrow">COMPARE THE TOWNS</p><h2 id="chart-title">What does a home sell for?</h2></div><p>Median sale price<br><span>Highest to lowest</span></p></div>
-      <p class="chart-note">Each bar represents one city and state. Sale counts include only sales of $10,000 or more.</p>
-      <p id="status" role="status">Loading home sale data…</p>
-      <noscript><p>Enable JavaScript to view the chart, or <a href="data/city_sales_summary.json">download the city summary</a>.</p></noscript>
-      <div id="chart" aria-label="Median sale price and sale count by city and state"></div>
+    <p id="status" class="status" role="status">Loading home sales from the original CSV…</p>
+    <noscript><p class="status">Enable JavaScript to calculate the report and use the filters.</p></noscript>
+    <section id="explore" class="explore" aria-labelledby="explore-title" hidden>
+      <header class="explore-header">
+        <div>
+          <h2 id="explore-title">Explore the sales</h2>
+          <p>Filter completed sales by location, price, and home features. Prices from $10,000 through $5,000,000 qualify.</p>
+        </div>
+        <button type="button" id="explore-share">Copy filter link</button>
+      </header>
+      <form id="explore-filters" class="explore-filters">
+        <label>Campus area or city <select name="area" id="explore-area"></select></label>
+        <label>Closing year <select name="year" id="explore-year"></select></label>
+        <label>Exact bedrooms <select name="beds" id="explore-beds"></select></label>
+        <label>Basement
+          <select name="basement" id="explore-basement">
+            <option value="">Any</option><option value="yes">Yes</option>
+            <option value="no">No</option><option value="unknown">Unknown</option>
+          </select>
+        </label>
+        <label>Minimum price ($) <input name="priceMin" id="explore-price-min" type="number" step="any"></label>
+        <label>Maximum price ($) <input name="priceMax" id="explore-price-max" type="number" step="any"></label>
+        <fieldset class="explore-living">
+          <legend>Living area (sq ft)</legend>
+          <div class="area-endpoint">
+            <label for="explore-living-min">Minimum</label>
+            <input id="explore-living-min" type="number" min="0" step="1">
+            <input id="explore-living-min-slider" type="range" step="1" aria-label="Minimum living area slider">
+          </div>
+          <div class="area-endpoint">
+            <label for="explore-living-max">Maximum</label>
+            <input id="explore-living-max" type="number" min="0" step="1">
+            <input id="explore-living-max-slider" type="range" step="1" aria-label="Maximum living area slider">
+          </div>
+        </fieldset>
+        <button type="button" class="explore-reset" id="explore-reset">Reset filters</button>
+      </form>
+      <p class="explore-feedback" id="explore-feedback" role="status"></p>
+      <dl class="stats explore-stats" id="explore-stats" aria-live="polite"></dl>
+      <div class="explore-map-card">
+        <div class="explore-map-heading">
+          <h3>City locations</h3>
+          <button type="button" id="explore-clear-city" hidden>Clear city</button>
+        </div>
+        <p id="explore-map-selection" class="note">Select a dot to filter to that city.</p>
+        <div class="explore-map" id="explore-map" role="group" aria-label="Map of city locations">
+          <canvas aria-hidden="true"></canvas>
+        </div>
+        <p class="map-credit">City markers use median sale coordinates. Basemap by <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</p>
+      </div>
+      <div id="explore-results" class="explore-results"></div>
+    </section>
+    <section id="compare" class="compare" aria-labelledby="compare-title" hidden>
+      <header>
+        <h2 id="compare-title">Compare two locations</h2>
+        <p>Compare all valid-price sales in either two campus areas or two cities.</p>
+      </header>
+      <div class="compare-controls">
+        <label>Compare by <select id="compare-mode">
+          <option value="campus">Campus area</option>
+          <option value="city">City</option>
+        </select></label>
+        <label>First location <select id="compare-first"></select></label>
+        <label>Second location <select id="compare-second"></select></label>
+      </div>
+      <div id="compare-results" aria-live="polite"></div>
+    </section>
+    <div id="report" hidden>
+      <nav class="jump" aria-label="Jump to a question">
+        <a href="#q1">Q1</a><a href="#q2">Q2</a><a href="#q3">Q3</a><a href="#q4">Q4</a><a href="#q5">Q5</a><a href="#q6">Q6</a><a href="#q7">Q7</a><a href="#q8">Q8</a><a href="#q9">Q9</a><a href="#q10">Q10</a>
+      </nav>
+      <div class="report-group"><p class="eyebrow">Full dataset</p><h2>Market comparisons</h2><div id="fixed"></div></div>
+      <div class="report-group"><p class="eyebrow">Interactive analysis</p><h2>Interactive questions</h2><div id="interactive"></div></div>
+    </div>
+    <section id="insights" class="insights" aria-labelledby="insights-title" hidden>
+      <h2 id="insights-title">Insights</h2>
+      <div class="insights-grid">
+        <article class="insight" aria-labelledby="p1-title">
+          <h3 id="p1-title"><span class="badge">P1</span> Data quality</h3>
+          <div id="price-insight"></div>
+        </article>
+        <article class="insight" aria-labelledby="p2-title">
+          <h3 id="p2-title"><span class="badge">P2</span> Working with a coding agent</h3>
+          <div class="insight-prose" id="agent-reflection">
+            <p>I used ChatGPT Codex Cloud to extend my Part 1 repository. The agent built the dynamic Q1–Q10 site much faster than I could have built it manually with pandas or SQL plus JavaScript. At first, it could not find the exact wording of the questions in the repository, so I supplied the assignment questions. It also paused to ask me to confirm the Q6 property tax formula. I checked the assignment wording before approving the formula.</p>
+            <p>I directed and reviewed three improvement rounds. The first added filters and a map. The second focused on comparison and sorting. The third covered final design and content polish. We used independent calculations and specific test cases to check the agent’s results.</p>
+            <p>Checking one result in a notebook would be straightforward for me. Building responsive controls, URL state, a map, charts, dark mode, and mobile behavior would take much longer. I prefer the coding-agent workflow for this project because it combines analysis and product development. Independent notebook-style calculations remain valuable for verification.</p>
+          </div>
+        </article>
+      </div>
     </section>
     <section id="methodology" class="methodology" aria-labelledby="method-title">
-      <p class="eyebrow">READING THE NUMBERS</p><h2 id="method-title">A clear rule. A fair comparison.</h2>
-      <div class="method-grid"><div><h3>Keep sales of $10,000 or more</h3><p id="filter-note">Sales below $10,000 are excluded from both the counts and medians because the dataset contains implausibly low recorded prices. Sales exactly at $10,000 are included. No upper price cutoff is applied.</p></div>
-      <div><h3>The middle sale, not the average</h3><p>For each city and state, prices are sorted and the middle value is the median. For an even count, it is the average of the two middle prices. Prices are displayed rounded to the nearest whole US dollar; ranking uses the unrounded median.</p></div>
-      <div><h3>Sales, not unique addresses</h3><p>Each qualifying row counts as a sale. Repeated street addresses are kept: they may represent separate units or sales. No filters are applied to dates, home type, size, or other property fields.</p></div>
-      <div><h3>A snapshot of the source</h3><p>These are completed sales in the collection, not all sales in each market or current asking prices. Values are as reported by the collection source and have not been verified against county records.</p></div></div>
+      <h2 id="method-title">Data and Methods</h2>
+      <ul class="method-list">
+        <li><strong>Price scope.</strong> Valid prices are $10,000 through $5,000,000 inclusive. Q2 and the all-row side of Q3 use all rows. Q9 includes every row with a sale date, regardless of price.</li>
+        <li><strong>Geography and records.</strong> A city means city and state together. A campus area means the <code>university</code> field. The key is <code>listing_id</code>, and repeated addresses are retained. <code>miles_to_campus</code> is straight-line distance.</li>
+        <li><strong>Dates.</strong> Days on market is <code>contract_date</code> minus <code>list_date</code> and requires both dates. Missing dates are excluded from calculations that require them. Year and month come from <code>sale_date</code>.</li>
+        <li><strong>Statistics.</strong> Medians are used unless a question asks for a mean. All tied winners are reported. Ranks and ties use unrounded values.</li>
+        <li><strong>Q6 tax burden.</strong> A sale is eligible when its price is valid and <code>tax_annual_amount</code> is greater than zero and strictly less than 10% of its sale price. For each campus area, divide the sum of eligible annual property taxes by the sum of sale prices for those same eligible rows, then express the ratio as a percentage.</li>
+      </ul>
+      <p class="source-credit">College-town home sales dataset, version 1.0 (2026), University of Illinois-Deloitte Foundation Center for Business Emerging Technologies, collected March 2026.</p>
       <p class="data-links"><a href="data/college_town_home_sales.csv">Download original CSV</a><a href="docs/data_description_sheet.md">Read the data description</a></p>
     </section>
   </main>
-  <footer><p>COLLEGE TOWN <strong>HOME SALES</strong></p><p>Source: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p></footer>
+  <footer><a href="#main">Back to top</a></footer>
 </body>
 </html>
