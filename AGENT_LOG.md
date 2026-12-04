@@ -62,3 +62,9 @@ Copy this outline for each entry:
 - **Asked:** "Begin Design and Feature Round 3 on the same branch and PR. This is the final content, design, accessibility, and rubric-audit round. Preserve all correct Q1–Q10 calculations and all Round 1 and Round 2 features."
 - **Agent produced:** Insights, Data and Methods, a visitor README, a local open-source typeface, clearer section navigation, chart axes and keyboard-accessible tooltips, and accent highlighting for question results.
 - **Checked or changed:** Independently verified the P1 table against CSV calculations and Q2–Q3. The rendered prose contains 199 words for P1 and 168 for P2, excluding headings and the P1 table. Rechecked Q1–Q10, Explore, comparison, sorting, light and dark themes, and widths from 320 to 1280 pixels. A tooltip initially disappeared when browser scrolling and hover happened together. The tooltip now follows its active mark within the viewport, and the hover and focus checks passed.
+
+## 2026-12-04: Phone table correction
+
+- **Asked:** "The assignment says: “On a phone, nothing should need sideways scrolling.”"
+- **Agent produced:** Stacked city results with all fields visible, using the same sortable column headers.
+- **Checked or changed:** Verified every city field, keyboard sort direction, icons, and no page or table overflow at 320 and 375 px in light and dark modes.

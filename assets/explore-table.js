@@ -16,12 +16,19 @@ export function cityTable(cities, sort) {
   card.setAttribute('aria-labelledby', title.id);
   const table = element('table', 'explore-table');
   table.setAttribute('aria-labelledby', title.id);
+  table.setAttribute('role', 'table');
+  // Retain table semantics when the phone layout uses CSS grid.
+
   const header = table.createTHead().insertRow();
   const body = table.createTBody();
+  table.tHead.setAttribute('role', 'rowgroup');
+  header.setAttribute('role', 'row');
+  body.setAttribute('role', 'rowgroup');
   const headers = new Map();
   for (const { key, label } of columns) {
     const cell = element('th');
     cell.scope = 'col';
+    cell.setAttribute('role', 'columnheader');
     const button = element('button', 'sort-button', label);
     button.type = 'button';
     const icon = element('span', 'sort-icon');
@@ -36,13 +43,7 @@ export function cityTable(cities, sort) {
     header.append(cell);
     headers.set(key, cell);
   }
-  const hint = element('p', 'table-scroll-hint', 'Scroll across the table to see every column.');
-  const viewport = element('div', 'explore-table-scroll');
-  viewport.tabIndex = 0;
-  viewport.setAttribute('role', 'region');
-  viewport.setAttribute('aria-label', 'Scrollable city results');
-  viewport.append(table);
-  card.append(title, hint, viewport);
+  card.append(title, table);
 
   function render() {
     for (const [key, cell] of headers) {
@@ -61,10 +62,18 @@ export function cityTable(cities, sort) {
     body.replaceChildren();
     for (const city of sorted) {
       const row = body.insertRow();
+      row.setAttribute('role', 'row');
       const cityName = element('th', '', city.label);
       cityName.scope = 'row';
+      cityName.setAttribute('role', 'rowheader');
       row.append(cityName);
-      for (const { key, format } of columns.slice(1)) row.insertCell().textContent = format(city[key]);
+      for (const { key, label, format } of columns.slice(1)) {
+        const cell = row.insertCell();
+        cell.setAttribute('role', 'cell');
+        const mobileLabel = element('span', 'city-field-label', label);
+        mobileLabel.setAttribute('aria-hidden', 'true');
+        cell.append(mobileLabel, element('span', 'city-field-value', format(city[key])));
+      }
     }
   }
   render();
